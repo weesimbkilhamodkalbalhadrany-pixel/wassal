@@ -1,0 +1,12 @@
+{
+  "name": "wassal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "وصال - إشعارات التوصيل",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}

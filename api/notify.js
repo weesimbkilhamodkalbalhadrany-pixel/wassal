@@ -1,5 +1,4 @@
 // api/notify.js - إرسال الإشعارات
-// السيرفر يقرأ الطلب من Firebase بنفسه ويحدد النص والمستلم، فلا يمكن لأحد تزوير محتوى الإشعار.
 //   new_order -> إشعار لكل المندوبين
 //   status    -> إشعار للعميل صاحب الطلب
 const webpush = require('web-push');
@@ -7,46 +6,20 @@ const webpush = require('web-push');
 const FB = (process.env.FIREBASE_URL || 'https://alam-taha-default-rtdb.firebaseio.com').replace(/\/$/, '');
 const AUTH = process.env.FIREBASE_SECRET ? `?auth=${process.env.FIREBASE_SECRET}` : '';
 
-webpush.setVapidDetails(
-  process.env.VAPID_SUBJECT || 'mailto:admin@example.com',
-  process.env.VAPID_PUBLIC_KEY || '',
-  process.env.VAPID_PRIVATE_KEY || ''
-);
-
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }
 
-async function fbGet(path) {
-  const r = await fetch(`${FB}/${path}.json${AUTH}`);
+async function fb(path, options) {
+  const r = await fetch(`${FB}/${path}.json${AUTH}`, options);
+  if (!r.ok) throw new Error(`firebase ${r.status} on ${path.split('/')[0]}`);
   return r.json();
 }
-
-async function fbPatch(path, data) {
-  await fetch(`${FB}/${path}.json${AUTH}`, { method: 'PATCH', body: JSON.stringify(data) });
-}
-
-async function fbDelete(path) {
-  await fetch(`${FB}/${path}.json${AUTH}`, { method: 'DELETE' });
-}
-
-// يحوّل { phone: { hash: sub } } إلى قائمة مسطّحة
-function flatten(role, tree) {
-  const list = [];
-  if (!tree) return list;
-  if (role === 'customer-single') {
-    for (const hash of Object.keys(tree)) list.push({ path: null, hash, sub: tree[hash] });
-    return list;
-  }
-  for (const phone of Object.keys(tree)) {
-    for (const hash of Object.keys(tree[phone] || {})) {
-      list.push({ path: `push_subs/${role}/${phone}/${hash}`, sub: tree[phone][hash] });
-    }
-  }
-  return list;
-}
+const fbGet = (path) => fb(path);
+const fbPatch = (path, data) => fb(path, { method: 'PATCH', body: JSON.stringify(data) });
+const fbDelete = (path) => fb(path, { method: 'DELETE' });
 
 async function sendAll(targets, payload) {
   const text = JSON.stringify(payload);
@@ -57,13 +30,12 @@ async function sendAll(targets, payload) {
         await webpush.sendNotification(t.sub, text, { TTL: 3600, urgency: 'high' });
         sent++;
       } catch (e) {
-        // الاشتراك انتهى أو أُلغي -> نحذفه
-        if ((e.statusCode === 404 || e.statusCode === 410) && t.path) {
-          await fbDelete(t.path);
-        }
+        console.error('push failed:', e.statusCode, e.body || e.message);
+        if (e.statusCode === 404 || e.statusCode === 410) await fbDelete(t.path);
       }
     })
   );
+  console.log(`push result: targets=${targets.length} sent=${sent}`);
   return sent;
 }
 
@@ -78,9 +50,14 @@ module.exports = async (req, res) => {
   cors(res);
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  if (!FB) return res.status(500).json({ error: 'FIREBASE_URL is not set' });
 
   try {
+    webpush.setVapidDetails(
+      process.env.VAPID_SUBJECT || 'mailto:admin@example.com',
+      process.env.VAPID_PUBLIC_KEY || '',
+      process.env.VAPID_PRIVATE_KEY || ''
+    );
+
     let body = req.body;
     if (typeof body === 'string') body = JSON.parse(body);
     body = body || {};
@@ -89,21 +66,34 @@ module.exports = async (req, res) => {
     const orderId = String(body.orderId || '');
     if (!/^\d{5,20}$/.test(orderId)) return res.status(400).json({ error: 'bad orderId' });
     if (!['new_order', 'status'].includes(type)) return res.status(400).json({ error: 'bad type' });
+    console.log('notify:', type, orderId);
 
     const order = await fbGet(`orders/${orderId}`);
-    if (!order) return res.status(404).json({ error: 'order not found' });
+    if (!order) {
+      console.error('order not found', orderId);
+      return res.status(404).json({ error: 'order not found' });
+    }
 
     const state = (await fbGet(`push_state/${orderId}`)) || {};
 
     // ----- طلب جديد -> المندوبين -----
     if (type === 'new_order') {
-      if (order.status !== 'pending' || state.newSent) return res.status(200).json({ ok: true, skipped: true });
-      await fbPatch(`push_state/${orderId}`, { newSent: true });
+      if (order.status !== 'pending' || state.newSent) {
+        console.log('skipped: status', order.status, 'newSent', state.newSent);
+        return res.status(200).json({ ok: true, skipped: true });
+      }
 
-      // فقط المندوبين المضافين في agents
       const agents = (await fbGet('agents')) || {};
-      const drivers = flatten('driver', await fbGet('push_subs/driver'))
-        .filter((t) => agents[t.path.split('/')[2].replace(/^agent-/, '')] === true);
+      const tree = (await fbGet('push_subs/driver')) || {};
+      const drivers = [];
+      for (const phone of Object.keys(tree)) {
+        if (agents[phone.replace(/^agent-/, '')] !== true) continue;
+        for (const hash of Object.keys(tree[phone])) {
+          drivers.push({ path: `push_subs/driver/${phone}/${hash}`, sub: tree[phone][hash] });
+        }
+      }
+      console.log('driver subscriptions:', Object.keys(tree).length, 'allowed:', drivers.length);
+
       const sent = await sendAll(drivers, {
         title: `🔔 طلب جديد #${order.id}`,
         body: `${order.customerName || 'عميل'} • ${order.total || 0} ريال`,
@@ -111,25 +101,21 @@ module.exports = async (req, res) => {
         tag: `new-${order.id}`,
         url: './'
       });
+      if (sent) await fbPatch(`push_state/${orderId}`, { newSent: true });
       return res.status(200).json({ ok: true, sent });
     }
 
     // ----- تغيّر الحالة -> العميل -----
     const status = order.status;
     const build = STATUS_MESSAGES[status];
-    if (!build || state.lastStatus === status) return res.status(200).json({ ok: true, skipped: true });
-    await fbPatch(`push_state/${orderId}`, { lastStatus: status });
-
     const phone = String(order.customerPhone || '').replace(/\D/g, '');
-    if (!phone) return res.status(200).json({ ok: true, skipped: true });
-
-    const tree = await fbGet(`push_subs/customer/${phone}`);
-    const targets = [];
-    if (tree) {
-      for (const hash of Object.keys(tree)) {
-        targets.push({ path: `push_subs/customer/${phone}/${hash}`, sub: tree[hash] });
-      }
+    if (!build || state.lastStatus === status || !phone) {
+      console.log('skipped: status', status, 'last', state.lastStatus, 'hasPhone', !!phone);
+      return res.status(200).json({ ok: true, skipped: true });
     }
+
+    const tree = (await fbGet(`push_subs/customer/${phone}`)) || {};
+    const targets = Object.keys(tree).map((hash) => ({ path: `push_subs/customer/${phone}/${hash}`, sub: tree[hash] }));
 
     const msg = build(order);
     const sent = await sendAll(targets, {
@@ -139,8 +125,10 @@ module.exports = async (req, res) => {
       tag: `order-${order.id}`,
       url: './'
     });
+    if (sent) await fbPatch(`push_state/${orderId}`, { lastStatus: status });
     return res.status(200).json({ ok: true, sent });
   } catch (e) {
-    return res.status(500).json({ error: 'server error' });
+    console.error('notify error:', e.message);
+    return res.status(500).json({ error: e.message });
   }
 };

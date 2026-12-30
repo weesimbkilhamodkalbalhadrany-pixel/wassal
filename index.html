@@ -325,6 +325,16 @@ a.arow{text-decoration:none}
 .subtabs{display:flex;gap:6px;margin:4px 16px 12px;padding:4px;border-radius:999px;background:#EDF0F6}
 .subtabs a{flex:1;padding:9px 0;border-radius:999px;text-align:center;text-decoration:none;font-weight:800;font-size:14px;color:var(--muted)}
 .subtabs a.on{background:var(--ink);color:#fff}
+.plink{display:block;color:inherit;text-decoration:none}
+.pview{margin:6px 16px 20px;padding:16px;background:#fff;border-radius:22px}
+.pview .pic{aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.pview .pic img,.pview .pic svg{width:100%;height:100%;object-fit:contain}
+.pview h2{margin:12px 0 6px;font-size:18px;line-height:1.6;color:var(--ink)}
+.pview .line{display:flex;align-items:center;gap:8px}
+.pview .line .fav{position:static;margin-inline-start:auto}
+.pview h3{margin:16px 0 6px;font-size:15px}
+.pview ul{margin:0 0 16px;padding-inline-start:20px;line-height:2;font-size:14px}
+.pview .add{width:100%;height:46px}
 </style>
 </head>
 <body>
@@ -587,6 +597,7 @@ a.arow{text-decoration:none}
     { id: 14, cat: 'gifts', name: 'صندوق هدية', price: 39, rate: '4,7', art: 'gift' }
   ];
   PRODUCTS.push.apply(PRODUCTS, [{"id": 301, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Black Ice", "price": 12000, "img": "images/shisha/p301.jpg"}, {"id": 302, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Peach Ice", "price": 12000, "img": "images/shisha/p302.jpg"}, {"id": 303, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Mango Peach Ice", "price": 12000, "img": "images/shisha/p303.jpg"}, {"id": 304, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Blue Razz Peach", "price": 12000, "img": "images/shisha/p304.jpg"}, {"id": 305, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Grape Soda", "price": 12000, "img": "images/shisha/p305.jpg"}, {"id": 306, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Strawberry Watermelon", "price": 12000, "img": "images/shisha/p306.jpg"}, {"id": 307, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Blueberry Ice", "price": 12000, "img": "images/shisha/p307.jpg"}, {"id": 308, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Blue Razz", "price": 12000, "img": "images/shisha/p308.jpg"}, {"id": 309, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Lush Ice", "price": 12000, "img": "images/shisha/p309.jpg"}, {"id": 310, "cat": "shisha", "sub": "hookah", "name": "Airis Beast 6000 - Cool Mint", "price": 12000, "img": "images/shisha/p310.jpg"}, {"id": 311, "cat": "shisha", "sub": "hookah", "name": "RAZ LTX - Iced Blue Dragon", "price": 12000, "img": "images/shisha/p311.jpg"}, {"id": 312, "cat": "shisha", "sub": "hookah", "name": "RAZ LTX - Rainbow Rain", "price": 12000, "img": "images/shisha/p312.jpg"}, {"id": 313, "cat": "shisha", "sub": "hookah", "name": "Geek Bar Ice Prince - Blueberry Raspberry", "price": 12000, "img": "images/shisha/p313.jpg"}, {"id": 314, "cat": "shisha", "sub": "hookah", "name": "Geek Bar - Blue Razz (بالقصبة)", "price": 16000, "img": "images/shisha/p314.jpg"}, {"id": 315, "cat": "shisha", "sub": "hookah", "name": "Geek Bar Pulse X2 - Miami Mint", "price": 12000, "img": "images/shisha/p315.jpg"}, {"id": 316, "cat": "shisha", "sub": "hookah", "name": "Geek Bar Pulse X - Wild Cherry Slush", "price": 12000, "img": "images/shisha/p316.jpg"}, {"id": 317, "cat": "shisha", "sub": "hookah", "name": "Geek Bar Pulse X - Sour Fab", "price": 12000, "img": "images/shisha/p317.jpg"}, {"id": 318, "cat": "shisha", "sub": "mix", "name": "Mega Peach Ice 120ml", "price": 500, "img": "images/shisha/p318.jpg", "from": true}, {"id": 319, "cat": "shisha", "sub": "mix", "name": "Mega Mango Peach Ice 120ml", "price": 500, "img": "images/shisha/p319.jpg", "from": true}, {"id": 320, "cat": "shisha", "sub": "mix", "name": "Mega Mango Grape Ice 120ml", "price": 500, "img": "images/shisha/p320.jpg", "from": true}, {"id": 321, "cat": "shisha", "sub": "mix", "name": "Mega Guava Ice 120ml", "price": 500, "img": "images/shisha/p321.jpg", "from": true}, {"id": 322, "cat": "shisha", "sub": "mix", "name": "The Panther Series Gold 120ml", "price": 500, "img": "images/shisha/p322.jpg", "from": true}, {"id": 323, "cat": "shisha", "sub": "mix", "name": "The Pink Series Frozen Remix 120ml", "price": 500, "img": "images/shisha/p323.jpg", "from": true}]);
+  PRODUCTS.push.apply(PRODUCTS, [{"id": 401, "cat": "phones", "name": "خازن سوبر ليزر M60 قوة 20000", "price": 7000, "img": "images/phones/p401.jpg", "specs": ["السعة 20000mAh", "شحن USB سريع 22.5W", "منفذ PD سريع 20W", "منفذان USB ومنفذ Type-C", "إضاءة كشاف ومؤشر شحن"]}, {"id": 402, "cat": "phones", "name": "خازن سوبر ليزر M50 قوة 10000", "price": 5800, "img": "images/phones/p402.jpg", "specs": ["السعة 10000mAh", "شحن USB سريع 22.5W", "منفذ PD سريع 20W", "منفذ USB ومنفذ Type-C", "إضاءة كشاف ومؤشر شحن"]}, {"id": 403, "cat": "phones", "name": "شاحن S26 الأصفر 100W مع التوصيلة (SAMMSNG)", "price": 2000, "img": "images/phones/p403.jpg", "specs": ["قدرة 100W حسب العبوة", "منفذ USB ومنفذ PD Type-C", "مع التوصيلة", "العلامة على العبوة SAMMSNG"]}, {"id": 404, "cat": "phones", "name": "خازن كونفلون M17W قوة 20000", "price": 10500, "img": "images/phones/p404.jpg", "specs": ["السعة 20000mAh", "شحن سريع 22.5W و PD 20W", "شحن لاسلكي 15W", "4 منافذ USB", "شاشة رقمية لنسبة الشحن", "مسند للهاتف"]}, {"id": 405, "cat": "phones", "name": "خازن سوبر ليزر M30S قوة 30000", "price": 13500, "img": "images/phones/p405.jpg", "specs": ["السعة 30000mAh", "شحن سريع 22.5W و PD 20W", "5 مخارج: 4 USB و Type-C", "مدخلان: Type-C و Micro", "شاشة رقمية وزر إغلاق"]}, {"id": 406, "cat": "phones", "name": "شاحن سوبر ليزر SL-900 بقدرة 45W", "price": 1900, "img": "images/phones/p406.jpg", "specs": ["قدرة 45W", "منفذ USB ومنفذ PD", "حماية من الحرارة وزيادة التيار والجهد", "حماية من الدوائر القصيرة"]}, {"id": 407, "cat": "phones", "name": "سماعة سوبر ليزر N19 تايب سي", "price": 1500, "img": "images/phones/p407.jpg", "specs": ["منفذ Type-C", "صوت ستيريو مع تقليل الضوضاء", "مايك مدمج", "أزرار تحكم بالصوت والمكالمات"]}, {"id": 408, "cat": "phones", "name": "خازن سوبر ليزر M19 الأصفر قوة 10000", "price": 6900, "img": "images/phones/p408.jpg", "specs": ["السعة 10000mAh", "شحن سريع 22.5W و PD 20W", "شحن لاسلكي 15W", "كشاف أمامي", "شاشة رقمية"]}, {"id": 409, "cat": "phones", "name": "سماعة بلوتوث سوبر ليزر SL218", "price": 4500, "img": "images/phones/p409.jpg", "specs": ["بلوتوث 5.2", "تحكم باللمس", "ميكروفون للمكالمات", "إزالة الضوضاء", "مع حقيبة حماية ومعلاقين"]}, {"id": 410, "cat": "phones", "name": "سماعة سوبر ليزر S60", "price": 1000, "img": "images/phones/p410.jpg", "specs": ["منفذ 3.5mm", "صوت ستيريو", "ميكروفون مدمج", "متعددة الألوان"]}, {"id": 411, "cat": "phones", "name": "توصيلة جلاكسي سوبر ليزر SL9 (وكالة)", "price": 1000, "img": "images/phones/p411.jpg", "specs": ["من USB إلى Micro", "طول 1 متر", "سلك قماشي مقاوم للشد", "تدعم الشحن السريع"]}, {"id": 412, "cat": "phones", "name": "رأس شاحن سوبر ليزر SL-220", "price": 1500, "img": "images/phones/p412.jpg", "specs": ["قدرة PD 55W", "منفذ USB ومنفذ Type-C", "شحن QC3.0 سريع", "مادة مقاومة للحريق"]}]);
   var BEST = [1, 4, 201, 204];
   PRODUCTS.push(
     { id: 15, cat: 'phones', name: 'سماعات لاسلكية', price: 149, old: 299, rate: '4,8', img: FLASH_IMG.f1 },
@@ -712,7 +723,7 @@ a.arow{text-decoration:none}
   }
   function hCard(p) {
     return '<article class="hcard">' +
-      '<div class="pic">' + prodArt(p) + '</div>' +
+      '<a class="pic plink" href="#/p/' + p.id + '">' + prodArt(p) + '</a>' +
       '<div class="info">' +
         '<div class="rate">' + ICON.star + '<span class="num" dir="ltr">' + p.rate + '</span></div>' +
         price(p.price) +
@@ -721,8 +732,8 @@ a.arow{text-decoration:none}
   }
   function pCard(p) {
     return '<article class="pcard">' + favBtn(p.id) +
-      '<div class="pic">' + prodArt(p) + '</div>' +
-      '<h3>' + p.name + '</h3>' +
+      '<a class="plink" href="#/p/' + p.id + '"><div class="pic">' + prodArt(p) + '</div>' +
+      '<h3>' + p.name + '</h3></a>' +
       '<div class="row">' + (p.rate ? '<span class="rate">' + ICON.star + '<span class="num" dir="ltr">' + p.rate + '</span></span>' : '<span class="rate">' + (p.from ? 'يبدأ من' : '') + '</span>') + price(p.price) + '</div>' + (p.old ? '<div class="was num"><del>' + fmt(p.old) + ' ر.ي</del><em>-' + Math.round((1 - p.price / p.old) * 100) + '%</em></div>' : '') +
       '<button class="add press" type="button" data-act="add" data-id="' + p.id + '">' + ICON.cart16 + ' أضف للسلة</button></article>';
   }
@@ -796,6 +807,13 @@ a.arow{text-decoration:none}
     var L = LISTS[key]; if (!L) return homeView();
     var list = PRODUCTS.filter(L.f);
     return bar(L.t, true) + '<div class="sub">' + list.length + ' منتجات</div><div class="grid2 stag">' + list.map(pCard).join('') + '</div>';
+  }
+  function prodView(id) {
+    var p = byId(+id); if (!p) return catsView();
+    return bar('تفاصيل المنتج', true) + '<article class="pview"><div class="pic">' + prodArt(p) + '</div><h2>' + p.name + '</h2>' +
+      '<div class="line">' + (p.from ? '<span>يبدأ من</span>' : '') + price(p.price) + favBtn(p.id) + '</div>' +
+      (p.specs ? '<h3>المواصفات والمميزات</h3><ul>' + p.specs.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>' : '') +
+      '<button class="add press" type="button" data-act="add" data-id="' + p.id + '">' + ICON.cart16 + ' أضف للسلة</button></article>';
   }
   function catsView() {
     return bar('الأقسام') + '<div class="cats big stag">' + CATS.map(catTile).join('') + '</div>';
@@ -892,6 +910,7 @@ a.arow{text-decoration:none}
     var parts = h.split('/'), name = parts[0], html, tab = name;
     if (name === 'home') html = homeView();
     else if (name === 'cats') html = catsView();
+    else if (name === 'p') { html = prodView(parts[1]); tab = 'cats'; }
     else if (name === 'cat') { html = catView(parts[1], parts[2]); tab = 'cats'; }
     else if (name === 'list') { html = listView(parts[1]); tab = 'home'; }
     else if (name === 'search') { html = searchView(false); tab = 'home'; }
